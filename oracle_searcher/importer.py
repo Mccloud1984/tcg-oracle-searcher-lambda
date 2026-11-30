@@ -15,6 +15,7 @@ card (including the "extra" ones) and flags them with `is_extra` instead (see `_
 from __future__ import annotations
 
 import argparse
+import contextlib
 import gzip
 import json
 import logging
@@ -33,6 +34,7 @@ from api.card_processing import (
     rarity_text_to_int,
 )
 from api.parsing.card_query_nodes import calculate_devotion, fold_accents, mana_cost_str_to_dict
+from oracle_searcher.profiles import apply_profiles
 from oracle_searcher.schema import COLOR_BITS, GAME_BITS, PRINTINGS_TABLE, create_printings_schema, create_schema
 
 if TYPE_CHECKING:
@@ -1118,10 +1120,14 @@ def main() -> None:
     parser.add_argument("--printings", help="path to default_cards.jsonl(.gz); optional")
     parser.add_argument("--out", required=True, help="path to write the SQLite card file to")
     parser.add_argument("--printings-out", help="path to write the printings SQLite file to (needs --printings)")
+    parser.add_argument("--profiles", help="path to Purroxy's card profiles (gzip JSON); optional, adds does:/cares:")
     args = parser.parse_args()
 
     stats = build(args.cards, args.tags, args.out, args.printings, args.printings_out)
     logger.info("Built %s: %s", args.out, stats)
+    if args.profiles:
+        with contextlib.closing(sqlite3.connect(args.out)) as conn:
+            logger.info("Joined card profiles from %s: %s", args.profiles, apply_profiles(conn, args.profiles))
 
     problems = check(args.out)
     if problems:

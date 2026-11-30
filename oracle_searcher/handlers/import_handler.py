@@ -7,7 +7,8 @@ and the invocation fails loudly (`ImportRejected`), so the Lambda's error metric
 
 Between build and check it applies the latest `sweeps/is_tags.json` (written weekly by the sweep Lambda,
 `sweep_handler`) with `apply_sweep`; with no sweep file yet it carries on without. The import itself makes no
-Scryfall search calls: the sweep is the only part that does.
+Scryfall search calls: the sweep is the only part that does. When env `CARD_PROFILES_S3_URI` names Purroxy's card
+profiles file it is joined in too (`oracle_searcher.profiles`), adding the `does:`/`cares:` keywords.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ import boto3
 from oracle_searcher.handlers import cards_store
 from oracle_searcher.importer import build, check, check_printings
 from oracle_searcher.is_tag_sweep import apply_sweep
+from oracle_searcher.profiles.s3_source import apply_configured_profiles
 
 if TYPE_CHECKING:
     from botocore.client import BaseClient
@@ -100,6 +102,7 @@ def _build_checked_database(work: Path, s3: BaseClient, bucket: str) -> tuple[di
         work / "printings.sqlite",
     )
     _apply_stored_sweep(s3, bucket, work / "cards.sqlite")
+    stats = {**stats, **apply_configured_profiles(s3, work / "cards.sqlite")}
     problems = check(work / "cards.sqlite")
     if not problems:
         problems = check_printings(work / "cards.sqlite", work / "printings.sqlite")

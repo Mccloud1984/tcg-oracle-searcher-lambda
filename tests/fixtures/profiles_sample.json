@@ -1,0 +1,72 @@
+{
+ "61586052-7d69-489c-84c4-0359228d131b": {
+  "cares": [
+   "activated-abilities"
+  ],
+  "does": [
+   "copies-ability"
+  ],
+  "name": "Gogo, Master of Mimicry",
+  "notes": [],
+  "prompt_version": "9df083abad28",
+  "text_hash": "60cc81bbecfcc6c5"
+ },
+ "7d32c63d-aa9e-4f5d-a3e6-51377a786009": {
+  "cares": [
+   "instants-sorceries",
+   "planeswalkers"
+  ],
+  "does": [
+   "adds-loyalty",
+   "copies-spells",
+   "makes-other-tokens"
+  ],
+  "name": "Way of the Cryomancer",
+  "notes": [],
+  "prompt_version": "9df083abad28",
+  "text_hash": "56be92c95f773155"
+ },
+ "8dcb35e5-ae44-455f-86e3-4a77d496ff34": {
+  "cares": [
+   "creatures",
+   "planeswalkers"
+  ],
+  "does": [
+   "copies-creatures",
+   "copies-walker"
+  ],
+  "name": "Spark Double",
+  "notes": [],
+  "prompt_version": "9df083abad28",
+  "text_hash": "be97a57a22060a62"
+ },
+ "90249526-1875-450a-882d-bf6f6bfd37a6": {
+  "cares": [
+   "creatures",
+   "loyalty-abilities",
+   "planeswalkers"
+  ],
+  "does": [
+   "adds-loyalty",
+   "adds-plus-counters",
+   "protects",
+   "pumps-creatures"
+  ],
+  "name": "Ajani Steadfast",
+  "notes": [],
+  "prompt_version": "9df083abad28",
+  "text_hash": "64913f743c4768f4"
+ },
+ "bbf9494c-c4bb-4d36-98fe-8387846b342e": {
+  "cares": [
+   "activated-abilities"
+  ],
+  "does": [
+   "copies-ability"
+  ],
+  "name": "Rings of Brighthearth",
+  "notes": [],
+  "prompt_version": "9df083abad28",
+  "text_hash": "175a4c97b5ef068a"
+ }
+}
