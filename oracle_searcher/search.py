@@ -102,11 +102,13 @@ def _newline_sensitive(pattern: str) -> str:
         if not in_bracket and char == "[":
             in_bracket = True
             negated = pattern.startswith("^", i + 1)
-            out.append("[^\\n" if negated else "[")
+            out.append("[^" if negated else "[")
             i += 2 if negated else 1
             if pattern.startswith("]", i):  # a leading "]" is a literal member, not the end
                 out.append("]")
                 i += 1
+            if negated:
+                out.append("\\n")
             continue
         if in_bracket and char == "]":
             in_bracket = False

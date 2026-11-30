@@ -70,3 +70,13 @@ def test_purroxy_cost_ask_finds_reductions_on_any_line(db: sqlite3.Connection) -
     # Scryfall returns all four for this query (live, 2026-11-29); Bard Class's and Jhoira's Familiar's reductions
     # start a later line, so only `^` at a line start reaches them.
     assert _names(db, PLANESWALKER_COST_ASK) == {"Bard Class", "Blood Funnel", "Helm of Awakening", "Jhoira's Familiar"}
+
+
+def test_a_leading_close_bracket_stays_a_member(db: sqlite3.Connection) -> None:
+    # "[^]x]" is "anything but ] or x": the inserted line break must not close the bracket early.
+    assert _names(db, r"o:/other[^]x]types/") == {GRIST}
+    assert _names(db, r"o:/other types[^]x]\+1/") == set()
+
+
+def test_an_escaped_close_bracket_stays_a_member(db: sqlite3.Connection) -> None:
+    assert _names(db, r"o:/other[^\]x]types/") == {GRIST}
