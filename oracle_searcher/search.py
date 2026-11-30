@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any, Literal
 
 from api.parsing import parse_scryfall_query
@@ -82,19 +83,58 @@ class SearchResult:
     total_cards: int
 
 
+def _newline_sensitive(pattern: str) -> str:
+    """`pattern` with every negated bracket (`[^...]`) also refusing a line break, as on Scryfall.
+
+    Scryfall's regexes are PostgreSQL's newline-sensitive ones: `.` and a negated bracket never match a newline, and
+    `^`/`$` match at every line (`_compiled_regex` gets the rest from `re.MULTILINE` and `re`'s own `.`). Live,
+    2026-11-29: `o:/flying[^a]vigilance/` -> 0 cards, though 5 have "Flying" and "Vigilance" on adjacent lines.
+    """
+    out: list[str] = []
+    in_bracket = False
+    i = 0
+    while i < len(pattern):
+        char = pattern[i]
+        if char == "\\":
+            out.append(pattern[i : i + 2])
+            i += 2
+            continue
+        if not in_bracket and char == "[":
+            in_bracket = True
+            negated = pattern.startswith("^", i + 1)
+            out.append("[^\\n" if negated else "[")
+            i += 2 if negated else 1
+            if pattern.startswith("]", i):  # a leading "]" is a literal member, not the end
+                out.append("]")
+                i += 1
+            continue
+        if in_bracket and char == "]":
+            in_bracket = False
+        out.append(char)
+        i += 1
+    return "".join(out)
+
+
+@lru_cache(maxsize=256)
+def _compiled_regex(pattern: str) -> re.Pattern[str]:
+    """A query's regex compiled once with Scryfall's semantics: case-insensitive and line by line."""
+    return re.compile(_newline_sensitive(pattern), re.IGNORECASE | re.MULTILINE)
+
+
 def register_regexp(conn: sqlite3.Connection) -> None:
-    """Register SQLite's `REGEXP` operator as Python `re.search`, case-insensitive.
+    """Register SQLite's `REGEXP` operator as a Python regex search with Scryfall's semantics.
 
     SQLite has no built-in REGEXP; `x REGEXP y` calls a user function named `regexp(y, x)`
     (pattern first, matched against the connection every time, since `create_function` is
-    idempotent per name). Case-insensitive to mirror Sylvan's Postgres `~*` (card_query_nodes.py)
+    idempotent per name). Case-insensitive to mirror Sylvan's Postgres `~*` (card_query_nodes.py),
+    and newline-sensitive like Scryfall (`_compiled_regex`)
     -- the pattern itself was already validated by `api.parsing.regex_budget` at parse time.
     """
 
     def regexp(pattern: str, value: str | None) -> int:
         if value is None:
             return 0
-        return 1 if re.search(pattern, value, re.IGNORECASE) else 0
+        return 1 if _compiled_regex(pattern).search(value) else 0
 
     conn.create_function("REGEXP", 2, regexp, deterministic=True)
 
