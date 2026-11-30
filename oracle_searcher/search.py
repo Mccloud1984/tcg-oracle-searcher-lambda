@@ -20,6 +20,7 @@ from oracle_searcher.printings_choice import (
     has_passing_printing,
     split_printing_terms,
 )
+from oracle_searcher.profiles.guard import require_profiles
 from oracle_searcher.sqlite_compiler import EXTRA_TYPE_VALUES, Unsupported, compile_query
 
 if TYPE_CHECKING:
@@ -231,6 +232,7 @@ def search(  # noqa: PLR0913, PLR0917 - signature fixed by docs/PLAN-2026-10-03.
     """
     register_regexp(conn)
     where_sql, params, terms = compile_search(q, include_extras=False)
+    require_profiles(conn, where_sql)
     where_sql, params = _with_a_passing_printing(where_sql, params, terms)
     if terms.needed and attach is not None:
         attach()

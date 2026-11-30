@@ -44,6 +44,7 @@ from api.parsing.nodes import (
     TrueNode,
 )
 from oracle_searcher.is_tag_rules import KNOWN_IS_TAGS
+from oracle_searcher.profiles.keywords import PROFILE_KINDS, tag_exists_sql
 from oracle_searcher.schema import COLOR_BITS
 
 if TYPE_CHECKING:
@@ -175,6 +176,14 @@ def _compile_binary(node: CardBinaryOperatorNode, params: list[Any]) -> str:
 
     msg = f"attribute {attr!r} with field type {field_info.field_type!r} is not supported"
     raise Unsupported(msg)
+
+
+def _compile_profile_tag(attr: str, operator: str, rhs: QueryNode, params: list[Any]) -> str:
+    """`does:<tag>` / `cares:<tag>`: an exact tag of the card's profile (oracle_searcher/profiles)."""
+    if operator not in (":", "=") or not isinstance(rhs, StringValueNode) or not rhs.value.strip():
+        msg = f"{PROFILE_KINDS[attr]}: takes one tag with ':' or '=' (got {operator!r} {rhs!r})"
+        raise Unsupported(msg)
+    return tag_exists_sql(attr, rhs.value.strip(), params)
 
 
 # ── numeric (cmc, power, toughness, loyalty, edhrec_rank, prices) ───────────────────────────
@@ -428,6 +437,8 @@ def _text_search_column(attr: str) -> str:
 
 
 def _compile_text(attr: str, operator: str, rhs: QueryNode, params: list[Any]) -> str:
+    if attr in PROFILE_KINDS:
+        return _compile_profile_tag(attr, operator, rhs, params)
     if isinstance(rhs, RegexValueNode):
         return _compile_regex(attr, rhs, params)
 

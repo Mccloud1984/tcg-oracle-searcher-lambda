@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any
 
 from oracle_searcher.importer import folded_name, merge_overlay, name_sort_key
 from oracle_searcher.printings_choice import PRINTING_ORDER
+from oracle_searcher.profiles.guard import require_profiles
 from oracle_searcher.schema import GAME_BITS, PRINTINGS_TABLE
 from oracle_searcher.search import Unsupported, compile_search, register_regexp
 
@@ -184,6 +185,7 @@ def prints(conn: sqlite3.Connection, event: dict[str, Any], attach: Attach, *, t
     """
     register_regexp(conn)
     where, params, terms = compile_search(event["q"], include_extras=True)
+    require_profiles(conn, where)
     clauses, filter_params = _printing_filters(event)
     clauses += terms.game_sql
     filter_params += terms.game_params
