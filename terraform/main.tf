@@ -11,6 +11,8 @@ locals {
   runtime     = "python3.13"
   arch        = ["arm64"]
   zip_hash    = filebase64sha256(var.lambda_zip_path)
+  # The card profiles file (another stack's bucket, e.g. Purroxy's artifacts); empty = off.
+  profiles_arn = var.card_profiles_s3_uri == "" ? null : "arn:aws:s3:::${trimprefix(var.card_profiles_s3_uri, "s3://")}"
 }
 
 # --- bucket -------------------------------------------------------------------
@@ -100,11 +102,19 @@ data "aws_iam_policy_document" "search_s3" {
   }
 }
 
-# The import reads the sweep file the sweep Lambda writes.
+# The import reads the sweep file the sweep Lambda writes, and the card profiles file when one is set.
 data "aws_iam_policy_document" "import_s3" {
   statement {
     actions   = ["s3:GetObject", "s3:PutObject"]
     resources = [local.cards_arn]
+  }
+
+  dynamic "statement" {
+    for_each = local.profiles_arn == null ? [] : [local.profiles_arn]
+    content {
+      actions   = ["s3:GetObject"]
+      resources = [statement.value]
+    }
   }
 
   statement {
@@ -226,7 +236,10 @@ resource "aws_lambda_function" "import" {
   }
 
   environment {
-    variables = { CARDS_BUCKET = local.bucket_name }
+    variables = merge(
+      { CARDS_BUCKET = local.bucket_name },
+      var.card_profiles_s3_uri == "" ? {} : { CARD_PROFILES_S3_URI = var.card_profiles_s3_uri },
+    )
   }
 
   tags       = var.tags

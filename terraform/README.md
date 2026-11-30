@@ -29,6 +29,7 @@ resource "aws_iam_role_policy" "call_search" {
 | `lambda_zip_path` | required | Path to the Lambda zip. |
 | `bucket_name` | `null` | Existing bucket to use. `null` creates `<name_prefix>-cards` (public access blocked, SSE, builds under `cards/builds/` expire after 7 days). A bucket you pass in is not changed: add that lifecycle rule yourself. |
 | `search_memory_mb` | `1024` | Search Lambda memory. |
+| `card_profiles_s3_uri` | `""` | `s3://bucket/key` of a card profiles file (gzip JSON) the import joins in, adding the `does:`/`cares:` keywords; the import gets `s3:GetObject` on that key. Empty leaves them off (they answer Unsupported). |
 | `import_schedule` | `cron(17 7 * * ? *)` | EventBridge schedule for the import. `null` turns it off. |
 | `sweep_schedule` | `cron(23 6 ? * SUN *)` | EventBridge schedule for the sweep. `null` turns it off. |
 | `tags` | `{}` | Tags on every taggable resource. |

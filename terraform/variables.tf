@@ -27,6 +27,17 @@ variable "sweep_schedule" {
   description = "EventBridge schedule expression for the sweep Lambda (the is: tag sweep, about 10 minutes). null turns the schedule off (run the sweep by hand)."
 }
 
+variable "card_profiles_s3_uri" {
+  type        = string
+  default     = ""
+  description = "s3://bucket/key of the card profiles file (gzip JSON) the import joins in for the does:/cares: keywords. Empty (the default) leaves them off: those keywords then answer Unsupported."
+
+  validation {
+    condition     = var.card_profiles_s3_uri == "" || can(regex("^s3://[^/]+/.+$", var.card_profiles_s3_uri))
+    error_message = "card_profiles_s3_uri must be empty or s3://bucket/key."
+  }
+}
+
 variable "lambda_zip_path" {
   type        = string
   description = "Path to tcg-oracle-searcher-lambda.zip (scripts/build_zip.sh, or the zip attached to a GitHub release)."
