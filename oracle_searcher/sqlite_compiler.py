@@ -179,7 +179,7 @@ def _compile_binary(node: CardBinaryOperatorNode, params: list[Any]) -> str:
 
 
 def _compile_profile_tag(attr: str, operator: str, rhs: QueryNode, params: list[Any]) -> str:
-    """`does:<tag>` / `cares:<tag>`: an exact tag of the card's profile (oracle_searcher/profiles)."""
+    """`does:<tag>` / `cares:<tag>` / `notes:<tag>`: an exact tag of the card's profile (oracle_searcher/profiles)."""
     if operator not in (":", "=") or not isinstance(rhs, StringValueNode) or not rhs.value.strip():
         msg = f"{PROFILE_KINDS[attr]}: takes one tag with ':' or '=' (got {operator!r} {rhs!r})"
         raise Unsupported(msg)

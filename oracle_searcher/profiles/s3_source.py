@@ -34,7 +34,7 @@ def apply_configured_profiles(s3: BaseClient, database: Path) -> dict[str, int]:
     """Join the configured profiles file into *database*; returns `{profile_cards, profile_rows}`, or {} when off.
 
     A configured file that cannot be read fails the import (the old build keeps serving) rather than shipping a
-    card file without the table, which would quietly turn every `does:`/`cares:` search into Unsupported.
+    card file without the table, which would quietly turn every `does:`/`cares:`/`notes:` search into Unsupported.
     """
     uri = os.environ.get(PROFILES_URI_ENV, "").strip()
     if not uri:

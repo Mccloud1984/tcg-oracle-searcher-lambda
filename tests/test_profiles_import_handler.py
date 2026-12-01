@@ -46,7 +46,7 @@ def test_profiles_uri_joins_the_file(s3, scryfall, no_checks, monkeypatch: pytes
         ("does", "copies-creatures"),
         ("does", "copies-walker"),
     ]
-    assert result["profile_rows"] == 20
+    assert result["profile_rows"] == 38
 
 
 def test_without_the_uri_no_table(s3, scryfall, no_checks, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:  # noqa: F811

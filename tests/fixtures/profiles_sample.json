@@ -1,4 +1,56 @@
 {
+ "0c0845c3-f4b5-444e-8f42-da0c7dbf2841": {
+  "cares": [
+   "creatures"
+  ],
+  "does": [
+   "draws-cards",
+   "pumps-creatures",
+   "removal"
+  ],
+  "faces": [
+   {
+    "cares": [],
+    "does": [
+     "draws-cards",
+     "removal"
+    ],
+    "name": "Henrika Domnathi",
+    "notes": [
+     "drawback",
+     "symmetric"
+    ]
+   },
+   {
+    "cares": [
+     "creatures"
+    ],
+    "does": [
+     "pumps-creatures"
+    ],
+    "name": "Henrika, Infernal Seer",
+    "notes": []
+   }
+  ],
+  "name": "Henrika Domnathi // Henrika, Infernal Seer",
+  "notes": [
+   "drawback",
+   "symmetric"
+  ],
+  "prompt_version": "3a83b380808d",
+  "text_hash": "c574130354fbfa5b"
+ },
+ "104ea189-14cd-420f-afdc-57b0f827ab8e": {
+  "cares": [],
+  "does": [],
+  "name": "Relentless Rats",
+  "notes": [
+   "any-number-allowed",
+   "same-name-copies"
+  ],
+  "prompt_version": "671003fb9dc9",
+  "text_hash": "22acf6e925cedcd0"
+ },
  "61586052-7d69-489c-84c4-0359228d131b": {
   "cares": [
    "activated-abilities"
@@ -68,5 +120,54 @@
   "notes": [],
   "prompt_version": "9df083abad28",
   "text_hash": "175a4c97b5ef068a"
+ },
+ "ee524e82-35c4-4cae-b65e-3e147eac2927": {
+  "cares": [
+   "creatures",
+   "discard",
+   "graveyard",
+   "planeswalkers"
+  ],
+  "does": [
+   "adds-loyalty",
+   "draws-cards",
+   "fills-graveyard",
+   "filters-cards",
+   "reanimates",
+   "removal"
+  ],
+  "faces": [
+   {
+    "cares": [
+     "planeswalkers"
+    ],
+    "does": [
+     "adds-loyalty",
+     "draws-cards"
+    ],
+    "name": "Mila, Crafty Companion",
+    "notes": []
+   },
+   {
+    "cares": [
+     "creatures",
+     "discard",
+     "graveyard"
+    ],
+    "does": [
+     "draws-cards",
+     "fills-graveyard",
+     "filters-cards",
+     "reanimates",
+     "removal"
+    ],
+    "name": "Lukka, Wayward Bonder",
+    "notes": []
+   }
+  ],
+  "name": "Mila, Crafty Companion // Lukka, Wayward Bonder",
+  "notes": [],
+  "prompt_version": "3a83b380808d",
+  "text_hash": "6aca066b75fa6b38"
  }
 }

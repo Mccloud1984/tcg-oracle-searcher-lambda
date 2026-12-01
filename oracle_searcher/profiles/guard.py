@@ -1,4 +1,4 @@
-"""Answer Unsupported for `does:`/`cares:` on a card file built without profiles, never a silent zero-card result."""
+"""Answer Unsupported for `does:`/`cares:`/`notes:` on a card file built without profiles, never a silent zero-card result."""
 
 from __future__ import annotations
 

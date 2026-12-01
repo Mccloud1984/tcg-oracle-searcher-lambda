@@ -1,9 +1,10 @@
 """The optional `card_profile_tags` table: Purroxy's card profiles joined into the card file at import.
 
 Purroxy's card-profile job reads each card's rules text with an AI and writes one gzip JSON file,
-`{oracle_id: {name, does: [tag], cares: [tag], notes: [tag], text_hash, prompt_version}}`. Only `does` and `cares`
-become rows here (the search keywords); `notes` stay in Purroxy's copy. A card file built without a profiles file
-has no table at all, and the keywords then answer Unsupported (see `keywords`).
+`{oracle_id: {name, does: [tag], cares: [tag], notes: [tag], faces?: [{name, does, cares, notes}], text_hash,
+prompt_version}}`. Each card gets one row per tag of each kind, card level and every face together (a tag only a face
+carries still finds the card); those rows back the `does:`/`cares:`/`notes:` keywords. A card file built without a
+profiles file has no table at all, and the keywords then answer Unsupported (see `keywords`).
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 PROFILE_TABLE = "card_profile_tags"
-SEARCHABLE_KINDS = ("does", "cares")
+SEARCHABLE_KINDS = ("does", "cares", "notes")
 
 _SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS {PROFILE_TABLE} (
@@ -36,12 +37,18 @@ def load_profiles(path: str | Path) -> dict[str, dict[str, Any]]:
         return json.load(source)
 
 
+def _parts(profile: dict[str, Any]) -> list[dict[str, Any]]:
+    """The card-level profile and each of its faces, all of which describe the card."""
+    return [profile, *(profile.get("faces") or ())]
+
+
 def _rows(profiles: dict[str, dict[str, Any]]) -> list[tuple[str, str, str]]:
     rows = {
         (oracle_id, kind, str(tag).lower())
         for oracle_id, profile in profiles.items()
+        for part in _parts(profile)
         for kind in SEARCHABLE_KINDS
-        for tag in profile.get(kind) or ()
+        for tag in part.get(kind) or ()
     }
     return sorted(rows)
 

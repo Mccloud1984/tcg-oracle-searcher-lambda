@@ -1120,7 +1120,7 @@ def main() -> None:
     parser.add_argument("--printings", help="path to default_cards.jsonl(.gz); optional")
     parser.add_argument("--out", required=True, help="path to write the SQLite card file to")
     parser.add_argument("--printings-out", help="path to write the printings SQLite file to (needs --printings)")
-    parser.add_argument("--profiles", help="path to Purroxy's card profiles (gzip JSON); optional, adds does:/cares:")
+    parser.add_argument("--profiles", help="path to Purroxy's card profiles (gzip JSON); optional, adds does:/cares:/notes:")
     args = parser.parse_args()
 
     stats = build(args.cards, args.tags, args.out, args.printings, args.printings_out)

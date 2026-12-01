@@ -56,16 +56,16 @@ def test_apply_writes_does_and_cares_rows_per_card(tmp_path: Path) -> None:
         ("does", "protects"),
         ("does", "pumps-creatures"),
     ]
-    assert counts == {"cards": 5, "rows": 20}
+    assert counts == {"cards": 8, "rows": 38}
 
 
-def test_notes_are_not_searchable_rows(tmp_path: Path) -> None:
-    """Only `does` and `cares` become rows (owner, 2026-11-30); `notes` stay in Purroxy's copy."""
+def test_does_cares_and_notes_all_become_rows(tmp_path: Path) -> None:
+    """`notes` became searchable rows too (`notes:<tag>`, owner 2026-12-01; until then only `does` and `cares`)."""
     db = build_cards(tmp_path)
     with sqlite3.connect(db) as conn:
         apply_profiles(conn, gzipped_profiles(tmp_path / "p.json.gz"))
         kinds = {kind for (kind,) in conn.execute("SELECT DISTINCT kind FROM card_profile_tags")}
-    assert kinds == {"does", "cares"}
+    assert kinds == {"does", "cares", "notes"}
 
 
 def test_tags_are_indexed_by_kind_and_tag(tmp_path: Path) -> None:
@@ -105,7 +105,7 @@ def test_cli_profiles_flag_joins_the_file(tmp_path: Path, monkeypatch: pytest.Mo
     importer.main()
     with sqlite3.connect(out) as conn:
         (count,) = conn.execute("SELECT COUNT(*) FROM card_profile_tags").fetchone()
-    assert count == 20
+    assert count == 38
 
 
 def test_cli_without_the_flag_builds_no_table(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

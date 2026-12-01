@@ -1,4 +1,4 @@
-"""Card profiles (ours, not Sylvan's): an optional table of AI-read card roles and the `does:`/`cares:` keywords.
+"""Card profiles (ours, not Sylvan's): an optional table of AI-read card roles and the `does:`/`cares:`/`notes:` keywords.
 
 Kept in this package so merges from Sylvan Librarian stay easy: nothing under `api/` changes.
 """
